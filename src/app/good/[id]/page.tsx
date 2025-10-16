@@ -1,26 +1,21 @@
-import { GoodDataType } from "@/types/types";
+import { createReviewAction } from "@/actions/create-review-action";
 import styles from "@/app/good/[id]/page.module.css";
+import CateList from "@/components/CateList";
+import ReviewForm from "@/components/ReviewForm";
+import { GoodDataType } from "@/types/types";
 import Image from "next/image";
-const mockData: GoodDataType = {
-  id: 1,
-  title: "Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops",
-  price: 109.95,
-  description:
-    "Your perfect pack for everyday use and walks in the forest. Stash your laptop (up to 15 inches) in the padded sleeve, your everyday",
-  category: "men's clothing",
-  image: "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png",
-  rating: { rate: 3.9, count: 120 },
-};
 
-interface PageProps {
-  params: Promise<{ id: string }>;
+// 제품 상세 정보 출력 컴포넌트 :  components 에 별도로 추출하길 권장
+interface GoodDetailProps {
+  id: string;
 }
-async function Page({ params }: PageProps) {
-  const { id } = await params;
-
+async function GoodDetail({ id }: GoodDetailProps) {
   // fetch 를 이용한 자료 출력
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/products/${id}`
+    `${process.env.NEXT_PUBLIC_API_URL}/products/${id}`,
+    {
+      next: { tags: [`good-${id}`] },
+    }
   );
 
   const good: GoodDataType = await response.json();
@@ -40,6 +35,22 @@ async function Page({ params }: PageProps) {
         Rating: {rating.rate} | {rating.count}
       </div>
       <div className={styles.description}>{description}</div>
+    </div>
+  );
+}
+
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+async function Page({ params }: PageProps) {
+  const { id } = await params;
+
+  return (
+    <div className={styles.container}>
+      <GoodDetail id={id} />
+      <ReviewForm />
+      <CateList id={id} />
     </div>
   );
 }
